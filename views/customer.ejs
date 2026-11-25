@@ -1,31 +1,76 @@
 <%- include('partials/header') %>
-<h1><%= customer.name %></h1>
-<p><%= customer.account_no %> &middot; <%= customer.address %></p>
+<% const peso = (n) => '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+<% const owing = bills.filter((b) => b.status !== 'paid'); %>
+<% const balance = owing.reduce((sum, b) => sum + Number(b.amount), 0); %>
+<% const overdueCount = owing.filter((b) => b.status === 'overdue').length; %>
 
-<h2>New meter reading</h2>
-<p>Last reading: <%= previous %> m³</p>
-<form method="post" action="/customers/<%= customer.id %>/bills">
-  <label for="current_reading">This month's reading (m³)</label>
-  <input id="current_reading" name="current_reading" type="number"
-         min="<%= previous %>" required data-previous="<%= previous %>">
-  <% if (error) { %><p class="error"><%= error %></p><% } %>
-  <button type="submit">Create bill</button>
-</form>
+<a href="/customers" class="back-link">← All customers</a>
+<div class="customer-head">
+  <h1><%= customer.name %></h1>
+  <p class="customer-meta"><span class="account-no"><%= customer.account_no %></span> <span class="muted"><%= customer.address %></span></p>
+</div>
 
-<h2>Bills</h2>
-<table>
-  <tr><th>Month</th><th>Used</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr>
-  <% bills.forEach((b) => { %>
-  <tr>
-    <td><%= b.period %></td>
-    <td><%= b.consumption %> m³</td>
-    <td>₱<%= Number(b.amount).toFixed(2) %></td>
-    <td><%= day(b.due_date) %></td>
-    <td class="badge-<%= b.status %>"><%= b.status %></td>
-    <td><% if (b.status !== 'paid') { %>
-      <form method="post" action="/bills/<%= b.id %>/pay"><button>Mark paid</button></form>
-    <% } %></td>
-  </tr>
-  <% }) %>
-</table>
+<section class="cards cards-compact" aria-label="Account summary">
+  <div class="card<%= overdueCount ? ' card-danger' : owing.length ? ' card-warn' : bills.length ? ' card-good' : '' %>">
+    <span class="card-label">Balance due</span>
+    <span class="card-value"><%= peso(balance) %></span>
+    <span class="card-note"><% if (!bills.length) { %>Not billed yet<% } else if (!owing.length) { %>All bills paid<% } else { %><%= owing.length %> unpaid bill<%= owing.length === 1 ? '' : 's' %><%= overdueCount ? ', ' + overdueCount + ' overdue' : '' %><% } %></span>
+  </div>
+  <div class="card">
+    <span class="card-label">Last reading</span>
+    <span class="card-value"><%= previous %> m³</span>
+    <span class="card-note"><%= bills.length ? 'From ' + bills[0].period : 'Starting reading' %></span>
+  </div>
+  <div class="card">
+    <span class="card-label">Bills</span>
+    <span class="card-value"><%= bills.length %></span>
+    <span class="card-note">Total on record</span>
+  </div>
+</section>
+
+<div class="split">
+  <section class="split-main" aria-labelledby="bills-heading">
+    <h2 id="bills-heading">Bills</h2>
+    <div class="table-wrap">
+    <table class="bills-table">
+      <thead>
+        <tr><th>Month</th><th class="num">Used</th><th class="num">Amount</th><th>Due</th><th>Status</th><th><span class="visually-hidden">Action</span></th></tr>
+      </thead>
+      <tbody>
+        <% bills.forEach((b) => { %>
+        <tr>
+          <td><strong><%= b.period %></strong></td>
+          <td class="num"><%= b.consumption %> m³</td>
+          <td class="num"><%= peso(b.amount) %></td>
+          <td class="muted"><%= day(b.due_date) %></td>
+          <td><span class="pill pill-<%= b.status %>"><%= b.status %></span></td>
+          <td class="action"><% if (b.status !== 'paid') { %>
+            <form method="post" action="/bills/<%= b.id %>/pay"><button class="button-small" aria-label="Mark <%= b.period %> bill paid">Mark paid</button></form>
+          <% } %></td>
+        </tr>
+        <% }) %>
+        <% if (!bills.length) { %>
+        <tr><td colspan="6" class="empty">No bills yet. Enter this month's meter reading to create the first one.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <aside class="panel split-side" aria-labelledby="reading-heading">
+    <h2 id="reading-heading">New meter reading</h2>
+    <form method="post" action="/customers/<%= customer.id %>/bills">
+      <div class="field">
+        <label for="current_reading">This month's reading (m³)</label>
+        <input id="current_reading" name="current_reading" type="number" inputmode="numeric"
+               min="<%= previous %>" required data-previous="<%= previous %>"
+               data-min-charge="<%= rates.MIN_CHARGE %>" data-free-m3="<%= rates.FREE_M3 %>" data-rate="<%= rates.RATE %>" placeholder="<%= previous %>"
+               <% if (error) { %>aria-invalid="true" aria-describedby="reading-error"<% } %>>
+        <% if (error) { %><p class="error" id="reading-error"><%= error %></p><% } %>
+        <p class="hint">Last reading: <%= previous %> m³</p>
+      </div>
+      <button type="submit" class="button-block">Create bill</button>
+    </form>
+  </aside>
+</div>
 <%- include('partials/footer') %>

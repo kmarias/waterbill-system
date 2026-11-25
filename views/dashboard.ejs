@@ -1,9 +1,27 @@
 <%- include('partials/header') %>
 <h1>Dashboard</h1>
-<div class="cards">
-  <p class="card"><b><%= customers %></b> customers</p>
-  <p class="card"><b><%= unpaid %></b> unpaid bills</p>
-  <p class="card"><b><%= overdue %></b> overdue bills</p>
-  <p class="card"><b>₱<%= collected.toFixed(2) %></b> collected this month</p>
-</div>
+<p class="subtitle">Open bills across all months, and payments collected this month</p>
+
+<section class="cards" aria-label="Summary">
+  <a class="card" href="/customers">
+    <span class="card-label">Customers</span>
+    <span class="card-value"><%= customers %></span>
+    <span class="card-note">All accounts</span>
+  </a>
+  <div class="card<%= unpaid > 0 ? ' card-warn' : '' %>">
+    <span class="card-label">Unpaid bills</span>
+    <span class="card-value"><%= unpaid %></span>
+    <span class="card-note">Awaiting payment</span>
+  </div>
+  <div class="card<%= overdue > 0 ? ' card-danger' : '' %>">
+    <span class="card-label">Overdue bills</span>
+    <span class="card-value"><%= overdue %></span>
+    <span class="card-note">Past due date</span>
+  </div>
+  <div class="card card-good">
+    <span class="card-label">Collected this month</span>
+    <span class="card-value">₱<%= collected.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></span>
+    <span class="card-note">Payments received</span>
+  </div>
+</section>
 <%- include('partials/footer') %>

@@ -1,7 +1,7 @@
 const path = require('path');
 const express = require('express');
 const db = require('./db');
-const { computeAmount, dueDate } = require('./billing');
+const { computeAmount, dueDate, MIN_CHARGE, FREE_M3, RATE } = require('./billing');
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -13,6 +13,8 @@ const MESSAGES = { created: 'Customer added.', bill: 'Bill created.', paid: 'Bil
 const ACCOUNT_NO = /^WB-\d{4}$/;
 const pad = (n) => String(n).padStart(2, '0');
 const thisPeriod = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1);  // "2026-11", local time
+// Water rates, so the reading preview in the browser uses the same numbers as billing.js
+app.locals.rates = { MIN_CHARGE, FREE_M3, RATE };
 // Show a date as YYYY-MM-DD, whether the database returned text or a Date
 app.locals.day = (d) => (d instanceof Date ? d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) : String(d).slice(0, 10));
 
@@ -29,6 +31,7 @@ app.use((req, res, next) => {
 // The message after a redirect, such as ?msg=paid
 app.use((req, res, next) => {
   res.locals.message = MESSAGES[req.query.msg] || null;
+  res.locals.section = req.path.startsWith('/customers') ? 'customers' : req.path === '/' ? 'dashboard' : '';
   next();
 });
 
@@ -70,7 +73,9 @@ app.post('/customers', async (req, res) => {
   if (!ACCOUNT_NO.test(old.account_no)) errors.account_no = 'Use the format WB-0001.';
   else if (await db('customers').where('account_no', old.account_no).first()) errors.account_no = 'This account number is already used.';
   if (!old.name) errors.name = 'Enter the name.';
+  else if (/[<>{}]/.test(old.name)) errors.name = 'Names cannot contain < > { or }.';
   if (!old.address) errors.address = 'Enter the address.';
+  else if (/[<>{}]/.test(old.address)) errors.address = 'Addresses cannot contain < > { or }.';
   if (Object.keys(errors).length) {
     return res.status(422).render('customers', { customers: await findCustomers(''), q: '', errors, old });
   }

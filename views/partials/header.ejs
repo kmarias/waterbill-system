@@ -7,6 +7,15 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<nav><a href="/"><strong>WaterBill</strong></a> <a href="/customers">Customers</a></nav>
+<header class="topbar">
+  <nav class="topbar-inner" aria-label="Main">
+    <a href="/" class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.6 4.6-6.5 8.4-6.5 12a6.5 6.5 0 0 0 13 0c0-3.6-2.9-7.4-6.5-12z"/></svg>
+      WaterBill
+    </a>
+    <a href="/" class="nav-link"<% if (section === 'dashboard') { %> aria-current="page"<% } %>>Dashboard</a>
+    <a href="/customers" class="nav-link"<% if (section === 'customers') { %> aria-current="page"<% } %>>Customers</a>
+  </nav>
+</header>
+<main class="page">
 <% if (message) { %><p class="message" role="status"><%= message %></p><% } %>
-<main>
