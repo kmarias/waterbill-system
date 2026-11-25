@@ -1,0 +1,22 @@
+:root {
+  --brand: #0b6fa4;          /* water blue */
+  --danger: #b42318;
+  --paper: #ffffff;
+  --ink: #1d2939;
+}
+body { font-family: system-ui, sans-serif; color: var(--ink); max-width: 960px; margin: 0 auto; padding: 16px; }
+nav a { margin-right: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e4e7ec; }
+.badge-unpaid { color: #b54708; } .badge-paid { color: #067647; } .badge-overdue { color: var(--danger); font-weight: 700; }
+.error { color: var(--danger); }
+button { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+
+/* Phones: stack the dashboard cards instead of placing them side by side */
+@media (max-width: 600px) {
+  .cards { display: block; }
+}
+
+.cards { display: flex; gap: 12px; }
+.card { background: #f2f7fb; padding: 12px; border-radius: 8px; }
+.message { background: #e6f6ec; padding: 8px; }

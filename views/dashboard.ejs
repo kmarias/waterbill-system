@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<h1>Dashboard</h1>
+<div class="cards">
+  <p class="card"><b><%= customers %></b> customers</p>
+  <p class="card"><b><%= unpaid %></b> unpaid bills</p>
+  <p class="card"><b><%= overdue %></b> overdue bills</p>
+  <p class="card"><b>₱<%= collected.toFixed(2) %></b> collected this month</p>
+</div>
+<%- include('partials/footer') %>

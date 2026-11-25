@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<h1><%= customer.name %></h1>
+<p><%= customer.account_no %> &middot; <%= customer.address %></p>
+
+<h2>New meter reading</h2>
+<p>Last reading: <%= previous %> m³</p>
+<form method="post" action="/customers/<%= customer.id %>/bills">
+  <label for="current_reading">This month's reading (m³)</label>
+  <input id="current_reading" name="current_reading" type="number"
+         min="<%= previous %>" required data-previous="<%= previous %>">
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <button type="submit">Create bill</button>
+</form>
+
+<h2>Bills</h2>
+<table>
+  <tr><th>Month</th><th>Used</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr>
+  <% bills.forEach((b) => { %>
+  <tr>
+    <td><%= b.period %></td>
+    <td><%= b.consumption %> m³</td>
+    <td>₱<%= Number(b.amount).toFixed(2) %></td>
+    <td><%= day(b.due_date) %></td>
+    <td class="badge-<%= b.status %>"><%= b.status %></td>
+    <td><% if (b.status !== 'paid') { %>
+      <form method="post" action="/bills/<%= b.id %>/pay"><button>Mark paid</button></form>
+    <% } %></td>
+  </tr>
+  <% }) %>
+</table>
+<%- include('partials/footer') %>

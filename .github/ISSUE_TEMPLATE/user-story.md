@@ -1,0 +1,16 @@
+---
+name: User story
+about: A small piece of value for a user
+labels: story
+---
+
+**As a** ...
+**I want** ...
+**So that** ...
+
+## Acceptance criteria
+- [ ] Given ..., when ..., then ...
+- [ ] Given ..., when ..., then ...
+
+## Notes
+(links, screenshots, design decisions)
