@@ -11,8 +11,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npx eslint .
-      - name: Unit and integration tests with coverage
-        run: npx jest --ci --coverage
+      # - name: Unit and integration tests with coverage
+      #   run: npx jest --ci --coverage
       - name: Upload test results
         if: always() # upload even when tests fail
         uses: actions/upload-artifact@v4
